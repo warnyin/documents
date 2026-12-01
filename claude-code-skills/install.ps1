@@ -33,6 +33,16 @@ Write-Host '==> [5/5] impeccable'
 & npx -y impeccable install --providers=claude "--scope=$impeccableScope"
 if ($LASTEXITCODE -ne 0) { throw 'ติดตั้ง impeccable ไม่สำเร็จ' }
 
+Write-Host '==> [ไม่บังคับ] wayfinder (mattpocock/skills)'
+Write-Host '    วางแผนงานใหญ่เกินหนึ่ง session เป็น decision tickets บน issue tracker แล้วไล่ตัดสินใจทีละใบ'
+if ([Console]::IsInputRedirected) {
+  Write-Host '    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add https://github.com/mattpocock/skills --skill wayfinder)'
+} elseif ((Read-Host '    ติดตั้ง wayfinder ด้วยไหม? [y/N]') -match '^(?i)y(es)?$') {
+  Add-Skills @('https://github.com/mattpocock/skills', '--skill', 'wayfinder')
+} else {
+  Write-Host '    ข้าม wayfinder'
+}
+
 Write-Host @'
 
 เสร็จแล้ว ขั้นที่เหลือต้องตอบคำถาม จึงต้องรันเอง:

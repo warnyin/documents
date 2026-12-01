@@ -1,6 +1,6 @@
 # ชุดติดตั้ง Skills สำหรับ Claude Code
 
-> อัปเดตล่าสุด: 2026-10-20 · อ้างอิงจากโปรเจกต์ `stock-hispeed` (`skills-lock.json`, `sdlc/config.yaml`, `.claude/skills/`)
+> อัปเดตล่าสุด: 2026-12-01 · อ้างอิงจากโปรเจกต์ `stock-hispeed` (`skills-lock.json`, `sdlc/config.yaml`, `.claude/skills/`)
 
 ชุดนี้ติดตั้ง skills ทั้งหมด **7 แหล่ง** ได้ด้วยสคริปต์เดียว หรือจะรันทีละคำสั่งก็ได้ ส่วน skills ในตัวของ Claude Code ไม่ต้องติดตั้งเพิ่ม
 
@@ -36,7 +36,7 @@ bash install.sh --global   # ติดตั้งลง ~/.claude ใช้ไ�
 .\install.ps1 -Global      # ติดตั้งลง ~/.claude ใช้ได้ทุกโปรเจกต์
 ```
 
-สคริปต์ติดตั้ง skills ทั่วไป และ impeccable ให้แบบไม่ต้องตอบคำถาม ส่วน SDLC harness กับ claude-mem plugin ต้องมีการโต้ตอบ สคริปต์จึงจะพิมพ์คำสั่งเหล่านั้นไว้ให้รันต่อเองตอนท้าย (ดู[ขั้นที่ 3–4](#3-ติดตั้งทีละขั้น))
+สคริปต์ติดตั้ง skills ทั่วไป และ impeccable ให้แบบไม่ต้องตอบคำถาม จากนั้นจะ**ถามว่าสนใจติดตั้ง `wayfinder` ไหม** (ตอบ `y` เพื่อติดตั้ง กด Enter เพื่อข้าม ถ้ารันแบบไม่โต้ตอบจะข้ามให้เอง) ส่วน SDLC harness กับ claude-mem plugin ต้องมีการโต้ตอบ สคริปต์จึงจะพิมพ์คำสั่งเหล่านั้นไว้ให้รันต่อเองตอนท้าย (ดู[ขั้นที่ 3–4](#3-ติดตั้งทีละขั้น))
 
 ---
 
@@ -51,6 +51,7 @@ bash install.sh --global   # ติดตั้งลง ~/.claude ใช้ไ�
 | 5 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `npx skills add` | `web-design-guidelines` |
 | 6 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `npx skills add` | `find-skills` |
 | 7 | [rebelytics/one-skill-to-rule-them-all](https://github.com/rebelytics/one-skill-to-rule-them-all) | `npx skills add` | `task-observer` |
+| + | [mattpocock/skills](https://github.com/mattpocock/skills) (ไม่บังคับ สคริปต์จะถามก่อน) | `npx skills add` | `wayfinder` |
 
 <details>
 <summary><b>Skills 24 ตัวจาก claude-mem</b></summary>
@@ -87,6 +88,14 @@ npx skills add vercel-labs/agent-skills               -a claude-code -y --skill 
 npx skills add vercel-labs/skills                     -a claude-code -y --skill find-skills
 npx skills add rebelytics/one-skill-to-rule-them-all  -a claude-code -y
 ```
+
+ไม่บังคับ: `wayfinder` วางแผนงานที่ใหญ่เกินหนึ่ง session เป็น decision tickets บน issue tracker แล้วไล่ตัดสินใจทีละใบจนเห็นทาง เหมาะกับงานที่ยังไม่ชัดว่าจะไปทางไหน
+
+```bash
+npx skills add https://github.com/mattpocock/skills --skill wayfinder
+```
+
+skill นี้ตั้ง `disable-model-invocation: true` ไว้ Claude จะไม่เรียกเอง ต้องพิมพ์ `/wayfinder` เอง
 
 ถ้าไม่ใส่ `--skill` CLI จะให้เลือก skills เอง แต่ repo อย่าง `anthropics/skills` มีหลายสิบตัว จึงควรระบุชื่อไว้
 
@@ -175,6 +184,7 @@ flowchart LR
 | งาน | Skill ที่ใช้ |
 |---|---|
 | วางแผนและลงมือนอก SDLC | `/make-plan` → `/do` |
+| วางแผนงานใหญ่ที่ยังมองไม่เห็นทาง (ถ้าติดตั้ง) | `/wayfinder` |
 | ทำความเข้าใจโค้ด | `/smart-explore`, `/learn-codebase`, `/pathfinder` |
 | ออกแบบและตรวจ UI | `/impeccable`, `/frontend-design`, `/web-design-guidelines`, `/design-is` |
 | ตรวจโค้ดก่อน commit | `/code-review`, `/simplify`, `/security-review` |
@@ -191,7 +201,7 @@ flowchart LR
 ปิดแล้วเปิด Claude Code ใหม่ จากนั้นเช็กตามนี้
 
 - [ ] พิมพ์ `/` แล้วเห็น `sdlc:next`, `make-plan` และ `impeccable` ในรายการ
-- [ ] `npx skills ls` (หรือ `npx skills ls -g`) แสดง skills จาก `npx skills add` ครบ 28 ตัว (claude-mem 24 + อีก 4 แหล่ง)
+- [ ] `npx skills ls` (หรือ `npx skills ls -g`) แสดง skills จาก `npx skills add` ครบ 28 ตัว (claude-mem 24 + อีก 4 แหล่ง) หรือ 29 ตัวถ้าติดตั้ง `wayfinder`
 - [ ] มีไฟล์ `skills-lock.json` ที่ root ของโปรเจกต์ (เฉพาะการติดตั้งแบบโปรเจกต์)
 - [ ] มีโฟลเดอร์ `sdlc/` และไฟล์ `sdlc/config.yaml`
 - [ ] รัน `/sdlc:next` แล้วได้สถานะกลับมา

@@ -33,6 +33,18 @@ add rebelytics/one-skill-to-rule-them-all
 echo "==> [5/5] impeccable"
 npx -y impeccable install --providers=claude --scope="$IMPECCABLE_SCOPE"
 
+echo "==> [ไม่บังคับ] wayfinder (mattpocock/skills)"
+echo "    วางแผนงานใหญ่เกินหนึ่ง session เป็น decision tickets บน issue tracker แล้วไล่ตัดสินใจทีละใบ"
+if [[ ! -t 0 ]]; then
+  echo "    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add https://github.com/mattpocock/skills --skill wayfinder)"
+else
+  read -r -p "    ติดตั้ง wayfinder ด้วยไหม? [y/N] " ans || ans=""
+  case "$ans" in
+    [yY]|[yY][eE][sS]) add https://github.com/mattpocock/skills --skill wayfinder ;;
+    *) echo "    ข้าม wayfinder" ;;
+  esac
+fi
+
 cat <<'EOF'
 
 เสร็จแล้ว ขั้นที่เหลือต้องตอบคำถาม จึงต้องรันเอง:
