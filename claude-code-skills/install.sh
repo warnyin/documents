@@ -33,16 +33,28 @@ add rebelytics/one-skill-to-rule-them-all
 echo "==> [5/5] impeccable"
 npx -y impeccable install --providers=claude --scope="$IMPECCABLE_SCOPE"
 
-echo "==> [ไม่บังคับ] wayfinder (mattpocock/skills)"
-echo "    วางแผนงานใหญ่เกินหนึ่ง session เป็น decision tickets บน issue tracker แล้วไล่ตัดสินใจทีละใบ"
-if [[ ! -t 0 ]]; then
-  echo "    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add https://github.com/mattpocock/skills --skill wayfinder)"
-else
-  read -r -p "    ติดตั้ง wayfinder ด้วยไหม? [y/N] " ans || ans=""
+MP_REPO=https://github.com/mattpocock/skills
+MP_PICKED=()
+ask_optional() { # ask_optional <skill> <คำอธิบาย>
+  echo "==> [ไม่บังคับ] $1 (mattpocock/skills)"
+  echo "    $2"
+  if [[ ! -t 0 ]]; then
+    echo "    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add $MP_REPO --skill $1 setup-matt-pocock-skills)"
+    return
+  fi
+  read -r -p "    ติดตั้ง $1 ด้วยไหม? [y/N] " ans || ans=""
   case "$ans" in
-    [yY]|[yY][eE][sS]) add https://github.com/mattpocock/skills --skill wayfinder ;;
-    *) echo "    ข้าม wayfinder" ;;
+    [yY]|[yY][eE][sS]) MP_PICKED+=("$1") ;;
+    *) echo "    ข้าม $1" ;;
   esac
+}
+
+ask_optional wayfinder "ใช้หา solution: แตกงานใหญ่ที่ยังมองไม่เห็นทางเป็น decision tickets แล้วไล่ตัดสินใจทีละใบ"
+ask_optional to-spec   "ทำ spec ให้คนอ่านง่าย: สรุปสิ่งที่คุยกันไว้เป็น spec (ปัญหา ทางแก้ user stories ขอบเขต) แล้วเปิดเป็น issue"
+
+if (( ${#MP_PICKED[@]} )); then
+  # ทั้งสองตัวต้องใช้ setup-matt-pocock-skills เพื่อตั้งค่า issue tracker
+  add "$MP_REPO" --skill "${MP_PICKED[@]}" setup-matt-pocock-skills
 fi
 
 cat <<'EOF'
@@ -56,6 +68,7 @@ cat <<'EOF'
        npx claude-mem install
 
   3) เปิด Claude Code ใหม่ แล้วรัน /impeccable init และ /sdlc:next
+     (ถ้าติดตั้ง wayfinder หรือ to-spec ให้รัน /setup-matt-pocock-skills ก่อนใช้ครั้งแรก)
 
   ไม่บังคับ: Claude Code mods (status bar, guard, pane)
        npx claude-code-mods@latest

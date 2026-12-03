@@ -33,14 +33,26 @@ Write-Host '==> [5/5] impeccable'
 & npx -y impeccable install --providers=claude "--scope=$impeccableScope"
 if ($LASTEXITCODE -ne 0) { throw 'ติดตั้ง impeccable ไม่สำเร็จ' }
 
-Write-Host '==> [ไม่บังคับ] wayfinder (mattpocock/skills)'
-Write-Host '    วางแผนงานใหญ่เกินหนึ่ง session เป็น decision tickets บน issue tracker แล้วไล่ตัดสินใจทีละใบ'
-if ([Console]::IsInputRedirected) {
-  Write-Host '    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add https://github.com/mattpocock/skills --skill wayfinder)'
-} elseif ((Read-Host '    ติดตั้ง wayfinder ด้วยไหม? [y/N]') -match '^(?i)y(es)?$') {
-  Add-Skills @('https://github.com/mattpocock/skills', '--skill', 'wayfinder')
-} else {
-  Write-Host '    ข้าม wayfinder'
+$mpRepo = 'https://github.com/mattpocock/skills'
+$mpPicked = @()
+function Read-Optional([string]$Name, [string]$Desc) {
+  Write-Host "==> [ไม่บังคับ] $Name (mattpocock/skills)"
+  Write-Host "    $Desc"
+  if ([Console]::IsInputRedirected) {
+    Write-Host "    ไม่ได้รันแบบโต้ตอบ — ข้าม (ติดตั้งเองภายหลัง: npx skills add $mpRepo --skill $Name setup-matt-pocock-skills)"
+    return $false
+  }
+  if ((Read-Host "    ติดตั้ง $Name ด้วยไหม? [y/N]") -match '^(?i)y(es)?$') { return $true }
+  Write-Host "    ข้าม $Name"
+  return $false
+}
+
+if (Read-Optional 'wayfinder' 'ใช้หา solution: แตกงานใหญ่ที่ยังมองไม่เห็นทางเป็น decision tickets แล้วไล่ตัดสินใจทีละใบ') { $mpPicked += 'wayfinder' }
+if (Read-Optional 'to-spec' 'ทำ spec ให้คนอ่านง่าย: สรุปสิ่งที่คุยกันไว้เป็น spec (ปัญหา ทางแก้ user stories ขอบเขต) แล้วเปิดเป็น issue') { $mpPicked += 'to-spec' }
+
+if ($mpPicked.Count -gt 0) {
+  # ทั้งสองตัวต้องใช้ setup-matt-pocock-skills เพื่อตั้งค่า issue tracker
+  Add-Skills (@($mpRepo, '--skill') + $mpPicked + @('setup-matt-pocock-skills'))
 }
 
 Write-Host @'
@@ -54,6 +66,7 @@ Write-Host @'
        npx claude-mem install
 
   3) เปิด Claude Code ใหม่ แล้วรัน /impeccable init และ /sdlc:next
+     (ถ้าติดตั้ง wayfinder หรือ to-spec ให้รัน /setup-matt-pocock-skills ก่อนใช้ครั้งแรก)
 
   ไม่บังคับ: Claude Code mods (status bar, guard, pane)
        npx claude-code-mods@latest
